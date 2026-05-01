@@ -8,6 +8,7 @@ Usage:
   python main.py ingest    → Ingest documents from data/raw/
   python main.py stats     → Show database stats
   python main.py reset     → Wipe the database and start fresh
+  python main.py mcp       → Start MCP stdio server (for Cursor)
 
 In-chat commands:
   /ingest    → Re-run ingestion without restarting
@@ -19,13 +20,13 @@ In-chat commands:
 """
 
 import sys
-import os
 from pathlib import Path
 
-# Add app/ to path so imports work correctly
-sys.path.insert(0, str(Path(__file__).parent / "app"))
+# Resolve imports from app/ (agent, ingest, db_models)
+sys.path.insert(0, str(Path(__file__).resolve().parent / "app"))
 
 from dotenv import load_dotenv
+
 load_dotenv()
 
 
@@ -50,6 +51,8 @@ def print_banner():
   Drop study materials (.pdf, .txt, .md) into:
     📁 data/raw/
   Then type /ingest to load them.
+
+  MCP (Cursor):  python main.py mcp
 ══════════════════════════════════════════════════""")
 
 
@@ -74,6 +77,7 @@ Just type your question normally to ask the tutor!
 def run_ingest():
     """Run the ingestion pipeline."""
     from ingest import ingest_documents
+
     print("\n📥 Starting ingestion pipeline...\n")
     count = ingest_documents()
     if count == 0:
@@ -94,8 +98,8 @@ def show_stats(tutor=None):
    Conversation    : {stats['conversation_turns']} turn(s)
 """)
     else:
-        # Stats without a running agent
         from db_models import load_config, get_chroma_client, get_or_create_collection, get_db_stats
+
         config = load_config()
         client = get_chroma_client(config)
         collection = get_or_create_collection(client, config)
@@ -124,6 +128,7 @@ def show_sources(tutor):
 def reset_db():
     """Wipe the entire database."""
     from db_models import load_config, get_chroma_client, reset_collection
+
     confirm = input("⚠️  This will delete ALL ingested data. Type 'yes' to confirm: ").strip()
     if confirm.lower() == "yes":
         config = load_config()
@@ -160,7 +165,6 @@ def run_agent():
             if not user_input:
                 continue
 
-            # ── Handle commands ──
             cmd = user_input.lower()
 
             if cmd in ["/quit", "/exit", "quit", "exit"]:
@@ -183,7 +187,6 @@ def run_agent():
             elif cmd == "/sources":
                 show_sources(tutor)
 
-            # ── Handle questions ──
             else:
                 print("\n⏳ Thinking...\n")
                 answer, sources = tutor.ask(user_input)
@@ -220,11 +223,16 @@ if __name__ == "__main__":
     elif arg == "reset":
         reset_db()
 
+    elif arg == "mcp":
+        from mcp_server import main as mcp_main
+
+        mcp_main()
+
     elif arg is None:
         print_banner()
         run_agent()
 
     else:
         print(f"\n❌ Unknown command: '{arg}'")
-        print("Usage: python main.py [ingest | stats | reset]\n")
+        print("Usage: python main.py [ingest | stats | reset | mcp]\n")
         sys.exit(1)

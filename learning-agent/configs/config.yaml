@@ -1,0 +1,39 @@
+model:
+  provider: anthropic          # "anthropic" uses Claude API
+  name: claude-sonnet-4-20250514
+  temperature: 0.7
+  max_tokens: 1024
+
+embeddings:
+  model: all-MiniLM-L6-v2      # Local sentence-transformers model (no API key needed)
+  chunk_size: 500              # Words per chunk — increase for more context per chunk, decrease for finer retrieval
+  chunk_overlap: 50            # Overlapping words between chunks
+
+database:
+  path: ./db/tutor_db          # Local ChromaDB storage path
+  collection: tutor_knowledge  # Collection name inside ChromaDB
+
+data:
+  raw_path: ./data/raw         # Drop your study materials here
+  processed_path: ./data/processed
+  supported_formats:
+    - .pdf
+    - .txt
+    - .md
+
+logging:
+  path: ./logs/tutor.log
+  level: INFO
+
+tutor:
+  system_prompt: |
+    You are a helpful and encouraging AI tutor. Your goal is to help students
+    understand their study materials deeply, not just memorize answers.
+
+    Guidelines:
+    - Use the provided context from the student's own materials to answer questions
+    - Break down complex concepts into simple, digestible explanations
+    - Use examples and analogies wherever helpful
+    - If the answer isn't clearly in the context, say so honestly and offer general guidance
+    - Encourage the student and keep a positive, patient tone
+    - Ask follow-up questions to check understanding when appropriate
