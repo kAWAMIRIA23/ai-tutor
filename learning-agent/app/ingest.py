@@ -1,57 +1,3 @@
-'''import os
-from pathlib import Path
-from langchain_community.document_loaders import PyPDFDirectoryLoader
-from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain_community.embeddings import OllamaEmbeddings
-from langchain_community.vectorstores import FAISS
-
-# Paths
-BASE_DIR = Path(__file__).parent.parent
-RAW_DATA_DIR = BASE_DIR / "data" / "raw"
-MODELS_DIR = BASE_DIR / "data" / "models"
-
-def ingest_documents(model_name="llama3"):
-    print(f"Loading PDFs from {RAW_DATA_DIR}...")
-    # Load all PDFs from the raw data directory
-    loader = PyPDFDirectoryLoader(str(RAW_DATA_DIR))
-    documents = loader.load()
-
-    if not documents:
-        print("No documents found in the raw data directory. Add some PDFs to test!")
-        return
-
-    print(f"Loaded {len(documents)} document pages.")
-
-    # Split text into manageable chunks
-    print("Chunking documents...")
-    text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=1000,
-        chunk_overlap=200,
-        length_function=len
-    )
-    chunks = text_splitter.split_documents(documents)
-    print(f"Created {len(chunks)} chunks.")
-
-    # Generate embeddings and store in FAISS
-    # Note: Ensure Ollama is running and has the model pulled (e.g., `ollama run llama3`)
-    print(f"Generating embeddings using Ollama model: {model_name}...")
-    embeddings = OllamaEmbeddings(model=model_name)
-    
-    print("Building FAISS index...")
-    vectorstore = FAISS.from_documents(chunks, embeddings)
-    
-    # Save the index
-    index_path = str(MODELS_DIR / "faiss_index")
-    vectorstore.save_local(index_path)
-    print(f"FAISS index saved successfully to {index_path} 🚀")
-
-if __name__ == "__main__":
-    # Ensure models directory exists
-    MODELS_DIR.mkdir(parents=True, exist_ok=True)
-    # Start ingestion
-    ingest_documents()
-'''
-
 """
 ingest.py
 ---------
@@ -82,27 +28,28 @@ sys.path.insert(0, str(Path(__file__).parent))
 from db_models import get_chroma_client, get_or_create_collection, load_config
 
 
-# ─────────────────────────────────────────
+# -----------------------------------------
 #  Logging
-# ─────────────────────────────────────────
+# -----------------------------------------
 
 def setup_logging(config):
     log_path = config["logging"]["path"]
     os.makedirs(os.path.dirname(log_path), exist_ok=True)
+    handlers: list[logging.Handler] = [logging.FileHandler(log_path)]
+    if os.environ.get("LEARNING_AGENT_MCP") != "1":
+        handlers.append(logging.StreamHandler())
     logging.basicConfig(
         level=getattr(logging, config["logging"]["level"]),
         format="%(asctime)s [%(levelname)s] %(message)s",
-        handlers=[
-            logging.FileHandler(log_path),
-            logging.StreamHandler()
-        ]
+        handlers=handlers,
+        force=True,
     )
     return logging.getLogger(__name__)
 
 
-# ─────────────────────────────────────────
+# -----------------------------------------
 #  File Loaders
-# ─────────────────────────────────────────
+# -----------------------------------------
 
 def load_pdf(file_path: Path) -> str:
     """Extract all text from a PDF file."""
@@ -133,9 +80,9 @@ def load_file(file_path: Path) -> str:
         raise ValueError(f"Unsupported file type: {suffix}")
 
 
-# ─────────────────────────────────────────
+# -----------------------------------------
 #  Text Chunking
-# ─────────────────────────────────────────
+# -----------------------------------------
 
 def chunk_text(text: str, chunk_size: int = 500, overlap: int = 50) -> list[str]:
     """
@@ -160,12 +107,12 @@ def chunk_text(text: str, chunk_size: int = 500, overlap: int = 50) -> list[str]
     return chunks
 
 
-# ─────────────────────────────────────────
+# -----------------------------------------
 #  File Hashing (skip duplicates)
-# ─────────────────────────────────────────
+# -----------------------------------------
 
 def get_file_hash(file_path: Path) -> str:
-    """MD5 hash of file — used to detect if it's already been ingested."""
+    """MD5 hash of file - used to detect if it's already been ingested."""
     hasher = hashlib.md5()
     with open(file_path, "rb") as f:
         for chunk in iter(lambda: f.read(8192), b""):
@@ -173,13 +120,13 @@ def get_file_hash(file_path: Path) -> str:
     return hasher.hexdigest()
 
 
-# ─────────────────────────────────────────
+# -----------------------------------------
 #  Main Ingestion Function
-# ─────────────────────────────────────────
+# -----------------------------------------
 
 def ingest_documents(config=None):
     """
-    Main function — scans raw/ folder and ingests all supported files.
+    Main function - scans raw/ folder and ingests all supported files.
     Skips files already in the database (based on file hash).
     """
     if config is None:
@@ -189,18 +136,18 @@ def ingest_documents(config=None):
     logger.info("=" * 50)
     logger.info("Starting document ingestion...")
 
-    # ── Load local embedding model ──
+    # -- Load local embedding model --
     embed_model_name = config["embeddings"]["model"]
     logger.info(f"Loading embedding model: {embed_model_name}")
-    logger.info("(First run will download ~90MB — subsequent runs are instant)")
+    logger.info("(First run will download ~90MB - subsequent runs are instant)")
     embed_model = SentenceTransformer(embed_model_name)
-    logger.info("Embedding model ready ✓")
+    logger.info("Embedding model ready.")
 
-    # ── Connect to ChromaDB ──
+    # -- Connect to ChromaDB --
     client = get_chroma_client(config)
     collection = get_or_create_collection(client, config)
 
-    # ── Setup paths ──
+    # -- Setup paths --
     raw_path = Path(config["data"]["raw_path"])
     processed_path = Path(config["data"]["processed_path"])
     supported_formats = config["data"]["supported_formats"]
@@ -209,7 +156,7 @@ def ingest_documents(config=None):
 
     os.makedirs(processed_path, exist_ok=True)
 
-    # ── Find files ──
+    # -- Find files --
     files = [f for f in raw_path.rglob("*") if f.suffix.lower() in supported_formats]
 
     if not files:
@@ -228,36 +175,36 @@ def ingest_documents(config=None):
         logger.info(f"\nProcessing: {file_path.name}")
         file_hash = get_file_hash(file_path)
 
-        # ── Skip already-ingested files ──
+        # -- Skip already-ingested files --
         existing = collection.get(where={"file_hash": file_hash})
         if existing["ids"]:
-            logger.info(f"  ⏭  Skipping '{file_path.name}' (already in database)")
+            logger.info(f"  [skip] Skipping '{file_path.name}' (already in database)")
             skipped += 1
             continue
 
-        # ── Load content ──
+        # -- Load content --
         try:
             text = load_file(file_path)
         except Exception as e:
-            logger.error(f"  ❌ Failed to read {file_path.name}: {e}")
+            logger.error(f"  [error] Failed to read {file_path.name}: {e}")
             continue
 
         if not text.strip():
-            logger.warning(f"  ⚠️  Empty content in {file_path.name}, skipping.")
+            logger.warning(f"  [warn] Empty content in {file_path.name}, skipping.")
             continue
 
-        # ── Chunk ──
+        # -- Chunk --
         chunks = chunk_text(text, chunk_size, overlap)
-        logger.info(f"  → {len(chunks)} chunks created")
+        logger.info(f"  -> {len(chunks)} chunks created")
 
         if not chunks:
             continue
 
-        # ── Embed ──
-        logger.info(f"  → Generating embeddings...")
+        # -- Embed --
+        logger.info("  -> Generating embeddings...")
         embeddings = embed_model.encode(chunks, show_progress_bar=False).tolist()
 
-        # ── Store in ChromaDB ──
+        # -- Store in ChromaDB --
         ids = [f"{file_hash}_{i}" for i in range(len(chunks))]
         metadatas = [
             {
@@ -278,9 +225,9 @@ def ingest_documents(config=None):
 
         total_new_chunks += len(chunks)
         processed += 1
-        logger.info(f"  ✅ Ingested '{file_path.name}'")
+        logger.info(f"  [ok] Ingested '{file_path.name}'")
 
-    # ── Summary ──
+    # -- Summary --
     logger.info("\n" + "=" * 50)
     logger.info(f"Ingestion complete!")
     logger.info(f"  Files processed  : {processed}")

@@ -1,29 +1,3 @@
-'''from sqlalchemy import create_engine, Column, Integer, String, Text, DateTime
-from sqlalchemy.orm import declarative_base, sessionmaker
-from datetime import datetime
-import os
-from pathlib import Path
-
-BASE_DIR = Path(__file__).parent.parent
-DB_DIR = BASE_DIR / "db"
-DB_DIR.mkdir(parents=True, exist_ok=True)
-DB_PATH = DB_DIR / "tutor.db"
-
-engine = create_engine(f"sqlite:///{DB_PATH}")
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-Base = declarative_base()
-
-class ChatMessage(Base):
-    __tablename__ = "chat_messages"
-
-    id = Column(Integer, primary_key=True, index=True)
-    role = Column(String, index=True) # 'user' or 'tutor'
-    content = Column(Text)
-    timestamp = Column(DateTime, default=datetime.utcnow)
-
-# Create all tables
-Base.metadata.create_all(bind=engine)
-'''
 """
 db_models.py
 ------------
@@ -110,7 +84,7 @@ def delete_source(collection, filename):
 
 
 def reset_collection(client, config=None):
-    """⚠️  Wipe the entire collection. Use with caution."""
+    """Wipe the entire collection. Use with caution."""
     if config is None:
         config = load_config()
     collection_name = config["database"]["collection"]

@@ -1,33 +1,20 @@
-pydantic==2.6.4
-numpy==1.26.4
-pypdf==4.1.0
-python-dotenv==1.0.1
-rich==13.7.1
-tqdm==4.66.2
-sqlalchemy==2.0.29
-faiss-cpu==1.8.0
-langchain==0.1.13
-langchain-community==0.0.29
-# AI Tutor Agent — Dependencies
-# Install with: pip install -r requirements.txt
+# AI Tutor Agent - use a venv, then:
+#   pip install -r requirements.txt
+#
+# Avoid pinning numpy etc. at the top: old pins can force a source
+# build on Windows without Visual Studio. Let chromadb / sentence-transformers
+# pull compatible wheels.
 
-# Anthropic Claude API
-anthropic>=0.25.0
-
-# Local vector database (stores your study material chunks on disk)
 chromadb>=0.4.0
-
-# Local embedding model (converts text to vectors — no API key needed)
 sentence-transformers>=2.7.0
-
-# PDF reading
 pypdf>=4.0.0
-
-# Environment variable management (.env file support)
 python-dotenv>=1.0.0
-
-# YAML config file support
 pyyaml>=6.0
-
-# MCP (stdio server for Cursor / MCP clients)
+ollama>=0.4.0
+anthropic>=0.25.0
 mcp>=1.24.0
+
+# HTTP API for ai-study-buddy (FastAPI + uvicorn)
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.9

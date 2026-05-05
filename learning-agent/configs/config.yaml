@@ -1,12 +1,17 @@
 model:
-  provider: anthropic          # "anthropic" uses Claude API
-  name: claude-sonnet-4-20250514
+  provider: ollama               # "ollama" = local Ollama; "anthropic" = Claude API
+  name: llama3.2                 # e.g. llama3.2, llama3, mistral - run: ollama pull <name>
+  base_url: http://127.0.0.1:11434   # optional; can also set OLLAMA_HOST in .env
   temperature: 0.7
   max_tokens: 1024
 
+  # Anthropic (only if provider is anthropic):
+  # provider: anthropic
+  # name: claude-sonnet-4-20250514
+
 embeddings:
   model: all-MiniLM-L6-v2      # Local sentence-transformers model (no API key needed)
-  chunk_size: 500              # Words per chunk — increase for more context per chunk, decrease for finer retrieval
+  chunk_size: 500              # Words per chunk - increase for more context per chunk, decrease for finer retrieval
   chunk_overlap: 50            # Overlapping words between chunks
 
 database:

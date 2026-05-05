@@ -79,7 +79,7 @@ export default function Chat() {
         setMessages((curr) =>
           curr.map((m) =>
             m.id === assistantId
-              ? { ...m, content: "⚠️ Couldn't reach the AI Tutor backend. Make sure your FastAPI server is running at the configured URL." }
+              ? { ...m, content: "[Warning] Couldn't reach the AI Tutor backend. Make sure your FastAPI server is running at the configured URL." }
               : m,
           ),
         );
@@ -112,7 +112,7 @@ export default function Chat() {
       if (res.sources) setSources(res.sources);
     } catch {
       toast.error("Explain request failed.");
-      setMessages((curr) => curr.map((m) => (m.id === assistantId ? { ...m, content: "⚠️ /explain endpoint unavailable." } : m)));
+      setMessages((curr) => curr.map((m) => (m.id === assistantId ? { ...m, content: "[Warning] /explain endpoint unavailable." } : m)));
     } finally {
       setLoading(false);
     }

@@ -10,3 +10,7 @@ __pycache__/
 db/
 logs/*.log
 chromadb/
+
+# Local scratch and caches
+tmp/
+.cache/
