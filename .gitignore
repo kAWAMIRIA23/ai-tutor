@@ -1,3 +1,8 @@
 
 .venv/
 learning-agent/.env
+
+# Ignore local DB and large binaries
+db/tutor_db/chroma.sqlite3
+learning-agent/ai-study-buddy/bun.lockb
+learning-agent/data/raw/*
