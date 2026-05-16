@@ -6,3 +6,8 @@ learning-agent/.env
 db/tutor_db/chroma.sqlite3
 learning-agent/ai-study-buddy/bun.lockb
 learning-agent/data/raw/*
+
+# Ignore large/binary files
+db/tutor_db/chroma.sqlite3
+learning-agent/ai-study-buddy/bun.lockb
+learning-agent/data/raw/*
