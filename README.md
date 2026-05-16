@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 🎓 AI Tutor Agent
 
 A local AI tutor that learns from **your own study materials** and answers questions using them.
@@ -148,3 +149,15 @@ All settings are in `configs/config.yaml`:
 - Python 3.10+
 - Anthropic API key
 - Internet connection (first run only, to download the embedding model)
+=======
+---
+title: AI Tutor
+emoji: 👀
+colorFrom: green
+colorTo: blue
+sdk: docker
+pinned: false
+---
+
+Check out the configuration reference at https://huggingface.co/docs/hub/spaces-config-reference
+>>>>>>> origin/main
