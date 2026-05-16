@@ -124,10 +124,14 @@ def get_file_hash(file_path: Path) -> str:
 #  Main Ingestion Function
 # -----------------------------------------
 
-def ingest_documents(config=None):
+def ingest_documents(config=None, embed_model=None):
     """
     Main function - scans raw/ folder and ingests all supported files.
     Skips files already in the database (based on file hash).
+    
+    Args:
+        config: Configuration dict (loaded from config.yaml if not provided)
+        embed_model: Pre-loaded SentenceTransformer model (loaded on-demand if not provided)
     """
     if config is None:
         config = load_config()
@@ -136,12 +140,15 @@ def ingest_documents(config=None):
     logger.info("=" * 50)
     logger.info("Starting document ingestion...")
 
-    # -- Load local embedding model --
-    embed_model_name = config["embeddings"]["model"]
-    logger.info(f"Loading embedding model: {embed_model_name}")
-    logger.info("(First run will download ~90MB - subsequent runs are instant)")
-    embed_model = SentenceTransformer(embed_model_name)
-    logger.info("Embedding model ready.")
+    # -- Load local embedding model (if not provided) --
+    if embed_model is None:
+        embed_model_name = config["embeddings"]["model"]
+        logger.info(f"Loading embedding model: {embed_model_name}")
+        logger.info("(First run will download ~90MB - subsequent runs are instant)")
+        embed_model = SentenceTransformer(embed_model_name)
+        logger.info("Embedding model ready.")
+    else:
+        logger.info("Using provided embedding model.")
 
     # -- Connect to ChromaDB --
     client = get_chroma_client(config)

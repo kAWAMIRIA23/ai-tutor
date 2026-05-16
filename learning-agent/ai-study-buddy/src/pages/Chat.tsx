@@ -73,8 +73,9 @@ export default function Chat() {
         },
         controller.signal,
       );
-    } catch (err: any) {
-      if (err.name !== "AbortError") {
+    } catch (err: unknown) {
+      const errorName = err instanceof Error ? err.name : undefined;
+      if (errorName !== "AbortError") {
         toast.error("Couldn't reach the tutor backend. Is FastAPI running?");
         setMessages((curr) =>
           curr.map((m) =>

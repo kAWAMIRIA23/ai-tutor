@@ -1,0 +1,14 @@
+Test Document for Upload
+
+This is a test document to verify the upload functionality is working correctly.
+
+The system should be able to:
+1. Receive the file from the frontend
+2. Store it in the raw data directory
+3. Extract text from it
+4. Split it into chunks
+5. Generate embeddings using the sentence transformer model
+6. Store everything in ChromaDB
+
+If this process completes successfully, the upload status should show "Ingested into knowledge base" 
+instead of "Upload failed".
