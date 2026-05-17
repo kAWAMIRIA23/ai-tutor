@@ -10,7 +10,6 @@ This guide will help you deploy your AI Tutor Agent to **Hugging Face Spaces**.
    ```bash
    pip install huggingface-hub
    ```
-
 ## Step 1: Generate Your Hugging Face Token
 
 1. Go to [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens)

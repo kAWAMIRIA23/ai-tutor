@@ -1,4 +1,4 @@
-// API layer for the FastAPI tutor backend (learn/backend: Ollama + RAG).
+// API layer for the learning-agent FastAPI backend (python main.py serve).
 // Set VITE_API_BASE_URL (see .env.example).
 
 export const API_BASE_URL =
