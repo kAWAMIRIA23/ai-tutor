@@ -1,3 +1,29 @@
 
 .venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Secrets
+.env
 learning-agent/.env
+ai-study-buddy/.env
+
+# Local DB and data
+learning-agent/db/
+learning-agent/data/raw/*
+!learning-agent/data/raw/.gitkeep
+learning-agent/logs/*.log
+
+# Root runtime leftovers (canonical paths are under learning-agent/)
+logs/
+db/
+
+# Frontend
+ai-study-buddy/node_modules/
+ai-study-buddy/dist/
+ai-study-buddy/dist-ssr/
+ai-study-buddy/*.local
+ai-study-buddy/bun.lockb

@@ -58,8 +58,10 @@ learning-agent/
 
 ## Web UI (ai-study-buddy)
 
-1. Terminal A (repo root): `python main.py serve`  - FastAPI on **http://127.0.0.1:8010** (override with env `PORT`).
-2. Terminal B: `cd ai-study-buddy` then `npm install` and `npm run dev`  - Vite on http://localhost:8080
+The frontend lives at the repo root: `../ai-study-buddy/` (sibling of this folder).
+
+1. Terminal A (this directory): `python main.py serve` — FastAPI on **http://127.0.0.1:8010** (override with env `PORT`).
+2. Terminal B (repo root): `cd ai-study-buddy` then `npm install` and `npm run dev` — Vite on http://localhost:8080
 3. Copy `ai-study-buddy/.env.example` to `ai-study-buddy/.env` if needed; `VITE_API_BASE_URL` must match the API (default `http://127.0.0.1:8010`)
 
 The UI calls `/health`, `/chat` (SSE or JSON), `/explain`, `/quiz`, and `/ingest` on that API.

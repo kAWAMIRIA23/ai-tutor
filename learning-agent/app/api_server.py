@@ -261,7 +261,8 @@ async def ingest(file: UploadFile = File(...)):
     try:
 
         def work():
-            return ingest_documents()
+            tutor = _get_tutor()
+            return ingest_documents(embed_model=tutor.embed_model)
 
         added = await run_in_threadpool(work)
     except Exception as e:
